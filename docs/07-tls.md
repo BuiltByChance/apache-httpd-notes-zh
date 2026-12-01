@@ -43,7 +43,7 @@ curl -sS --noproxy "*" --cacert .lab/tls.crt --resolve other.test:18443:127.0.0.
 | 第二条，显式信任实验公钥证书 | `200`，正文含 `apache-notes-home` | 信任校验通过，`notes.test` 也匹配 SAN |
 | 第三条，保持信任条件，只换 URL 名称 | curl 报名称匹配错误，收不到 HTTP 状态码 | 目的 IP 相同，`other.test` 没有出现在证书的 DNS 名中 |
 
-因此，遇到“连接失败”时可以先按协议层定位。已经拿到 `401` 的 HTTPS 客户端应继续看 HTTP 认证。看到证书验证错误时先查信任链、有效期和 URL 名称。 [curl 证书验证](https://curl.se/docs/sslcerts.html#Verification) · [curl 指定本次解析](https://curl.se/docs/manpage.html#--resolve)
+因此，遇到“连接失败”时可以先按协议层定位。已经拿到 `401` 的 HTTPS 客户端应继续看 HTTP 认证。看到证书验证错误时先查信任链、有效期和 URL 名称。 [curl 证书验证](https://curl.se/docs/sslcerts.html#tls-certificate-verification) · [curl 指定本次解析](https://curl.se/docs/manpage.html#--resolve)
 
 ## 在一次握手中读取 TLS 版本和 ALPN
 

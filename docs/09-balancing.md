@@ -29,13 +29,13 @@ curl -sS http://127.0.0.1:18082/echo
 </Location>
 ```
 
-`balancer://review-pool` 是 Apache 内部的成员组名。`BalancerMember` 把两个真实目标加入池中，`ProxyPass` 让 `/pool/echo` 进入这个池。`byrequests` 以请求数计算成员应承担的份额，两份 `loadfactor=1` 表示等权。在前端配置中，`mod_proxy_balancer` 管理成员，`mod_lbmethod_byrequests` 提供调度算法，`mod_proxy_http` 与选中的 HTTP 后端通信。 [实验配置](../labs/conf/balancing.conf) · [官方负载均衡示例](https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html#clusters) · [按请求数调度](https://httpd.apache.org/docs/2.4/mod/mod_lbmethod_byrequests.html)
+`balancer://review-pool` 是 Apache 内部的成员组名。`BalancerMember` 把两个真实目标加入池中，`ProxyPass` 让 `/pool/echo` 进入这个池。`byrequests` 以请求数计算成员应承担的份额，两份 `loadfactor=1` 表示等权。在前端配置中，`mod_proxy_balancer` 管理成员，`mod_lbmethod_byrequests` 提供调度算法，`mod_proxy_http` 与选中的 HTTP 后端通信。 [实验配置](../labs/conf/balancing.conf) · [官方负载均衡示例](https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html#cluster) · [按请求数调度](https://httpd.apache.org/docs/2.4/mod/mod_lbmethod_byrequests.html)
 
 ```sh
 curl -sS "http://127.0.0.1:18080/pool/echo?sample=[1-6]"
 ```
 
-curl 将 `[1-6]` 展开为六次 GET，均经过端口 `18080`。每份 JSON 的 `path` 仍是 `/echo`，`query` 从 `sample=1` 到 `sample=6`，`forwarded_host` 固定为 `127.0.0.1:18080`。汇总六个 `host` 时应看到 `18081` 和 `18082` 两种端口。第一次命中的成员取决于当时池的调度状态；实验检查两个健康成员都参与了服务。 [curl URL 展开](https://curl.se/docs/manpage.html#globbing) · [Apache 转发请求头](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#x-headers)
+curl 将 `[1-6]` 展开为六次 GET，均经过端口 `18080`。每份 JSON 的 `path` 仍是 `/echo`，`query` 从 `sample=1` 到 `sample=6`，`forwarded_host` 固定为 `127.0.0.1:18080`。汇总六个 `host` 时应看到 `18081` 和 `18082` 两种端口。第一次命中的成员取决于当时池的调度状态；实验检查两个健康成员都参与了服务。 [curl URL 展开](https://curl.se/docs/manpage.html#GLOBBING) · [Apache 转发请求头](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#x-headers)
 
 ## 共用节点时，重定向也要保留入口
 
