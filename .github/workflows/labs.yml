@@ -1,0 +1,52 @@
+name: Apache HTTP Server lab
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Apache and client tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y apache2 apache2-utils openssl curl
+          python3 lab.py version
+      - name: Start the lab and verify the chapters
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 lab.py start > "$RUNNER_TEMP/apache-study-start.log" 2>&1 &
+          runner=$!
+          cleanup() {
+            python3 lab.py stop
+            wait "$runner"
+          }
+          trap cleanup EXIT
+          for n in {1..60}; do
+            if grep -q '^Ready ' "$RUNNER_TEMP/apache-study-start.log"; then break; fi
+            kill -0 "$runner"
+            sleep 1
+          done
+          grep '^Ready ' "$RUNNER_TEMP/apache-study-start.log"
+          python3 lab.py configtest
+          python3 lab.py modules
+          python3 lab.py vhosts
+          python3 lab.py check
+          python3 -m labs.reload_demo
+          actual=$(/usr/bin/curl --noproxy '*' -fsS --http2 --cacert .lab/tls.crt \
+            --resolve notes.test:18443:127.0.0.1 -o .lab/h2.html -w '%{http_version} %{http_code}' \
+            https://notes.test:18443/)
+          echo "HTTP version and status: $actual"
+          test "$actual" = "2 200"
+          grep -q 'apache-notes-home' .lab/h2.html
+      - name: Show service diagnostics on failure
+        if: failure()
+        run: |
+          for log in "$RUNNER_TEMP/apache-study-start.log" .lab/console.log .lab/error.log; do
+            if test -f "$log"; then tail -n 30 "$log"; fi
+          done

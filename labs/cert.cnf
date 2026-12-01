@@ -1,0 +1,14 @@
+[req]
+prompt = no
+distinguished_name = subject
+x509_extensions = leaf
+
+[subject]
+CN = notes.test
+
+[leaf]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:notes.test,DNS:localhost,IP:127.0.0.1
+subjectKeyIdentifier = hash

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>缓存复用实验</title>
+<h1>缓存复用实验</h1>
+<p>打开开发者工具的 Network 面板，保持缓存启用，连续读取两次。比较 guide.txt 和 release.txt 两条记录。</p>
+<button type="button" id="read">读取资源</button>
+<pre id="result" role="status"></pre>
+<script>
+  const button = document.querySelector("#read");
+  const result = document.querySelector("#result");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const files = ["guide.txt", "release.txt"];
+      const lines = await Promise.all(files.map(async (file) => {
+        const response = await fetch(file);
+        const content = await response.text();
+        return file + " — " + response.status + " — " + content.split("\n")[0];
+      }));
+      result.textContent = lines.join("\n");
+    } catch (error) {
+      result.textContent = String(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>

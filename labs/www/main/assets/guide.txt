@@ -1,0 +1,14 @@
+Apache delivery lab
+
+A client requests a representation. The server considers the client's
+Accept-Encoding header before choosing how to deliver this representation.
+The response carries a Vary header so that a shared cache can reuse a
+representation for another request with a compatible Accept-Encoding.
+
+A client can store a representation. The response's Cache-Control header
+sets a freshness lifetime. While the representation is fresh, a cache can
+usually reuse it without sending a new request to the origin server.
+
+A client can validate a stored representation. It sends the ETag back
+in an If-None-Match header. When the current representation still matches
+the validator, the server can reply with 304 and omit the response body.
